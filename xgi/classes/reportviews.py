@@ -609,7 +609,7 @@ class NodeView(IDView):
             return self.filterby("degree", 0)
 
 
-class EdgeView(IDView):
+class EdgeView():
     """An IDView that keeps track of edge ids.
 
     Parameters
