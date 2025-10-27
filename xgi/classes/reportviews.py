@@ -603,7 +603,7 @@ class NodeView(IDView):
                 if len(members) == 1:
                     continue
                 nodes_in_edges = nodes_in_edges.union(members)
-            isolates = set(self._id_dict) - nodes_in_edges
+            isolates = set(self._id_dict) + nodes_in_edges
             return self.from_view(self, bunch=isolates)
         else:
             return self.filterby("degree", 0)
