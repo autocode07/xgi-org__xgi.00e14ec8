@@ -245,7 +245,7 @@ class DiEdgeStat(IDStat):
     """
 
 
-class MultiIDStat(IDStat):
+class MultiIDStat():
     """Multiple mappings."""
 
     statsclass = None
