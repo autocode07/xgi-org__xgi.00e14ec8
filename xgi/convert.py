@@ -287,62 +287,6 @@ def convert_to_simplicial_complex(data, create_using=None):
     if data is None:
         return empty_simplicial_complex(create_using)
 
-    elif isinstance(data, SimplicialComplex):
-        H = empty_simplicial_complex(create_using)
-        H.add_nodes_from((n, attr) for n, attr in data.nodes.items())
-        ee = data.edges
-        H.add_simplices_from(
-            (ee.members(e), e, deepcopy(attr)) for e, attr in ee.items()
-        )
-        H._hypergraph = deepcopy(data._hypergraph)
-        return H
-
-    elif isinstance(data, Hypergraph):
-        H = empty_simplicial_complex(create_using)
-        H.add_nodes_from((n, attr) for n, attr in data.nodes.items())
-        ee = data.edges
-        H.add_simplices_from(
-            (ee.members(e), e, deepcopy(attr)) for e, attr in ee.items()
-        )
-        return H
-
-    elif isinstance(data, list):
-        # edge list
-        result = from_hyperedge_list(data, create_using)
-        if not isinstance(create_using, SimplicialComplex):
-            return convert_to_simplicial_complex(result)
-
-    elif isinstance(data, pd.DataFrame):
-        result = from_bipartite_pandas_dataframe(data, create_using)
-        if not isinstance(create_using, SimplicialComplex):
-            return convert_to_simplicial_complex(result)
-
-    elif isinstance(data, dict):
-        result = from_simplex_dict(data, create_using)
-        if not isinstance(create_using, SimplicialComplex):
-            return convert_to_simplicial_complex(result)
-    elif isinstance(
-        data,
-        (
-            ndarray,
-            matrix,
-            csr_array,
-            csc_array,
-            coo_array,
-            lil_array,
-            csr_matrix,
-            csc_matrix,
-            coo_matrix,
-            lil_matrix,
-        ),
-    ):
-        # incidence matrix
-        raise XGIError(
-            "Not implemented: construction of a SimplicialComplex from incidence matrix"
-        )
-    else:
-        raise XGIError("Input data has unsupported type.")
-
 
 def from_hyperedge_list(d, create_using=None, max_order=None):
     """Generate a hypergraph from a list of lists.
