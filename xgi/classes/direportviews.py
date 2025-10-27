@@ -128,30 +128,6 @@ class DiIDView(Mapping, Set):
         else:
             return iter(self._ids)
 
-    def __getitem__(self, id):
-        """Get the attributes of the ID.
-
-        Parameters
-        ----------
-        id : hashable
-            node or edge ID
-
-        Returns
-        -------
-        dict
-            Node attributes.
-
-        Raises
-        ------
-        XGIError
-            If the id is not being kept track of by this view, or if id is not in the
-            hypergraph, or if id is not hashable.
-
-        """
-        if id not in self:
-            raise IDNotFound(f"The ID {id} is not in this view")
-        return self._id_attr[id]
-
     def __contains__(self, id):
         """Checks whether the ID is in the dihypergraph"""
         return id in self._ids
@@ -328,45 +304,6 @@ class DiIDView(Mapping, Set):
                 f"Unrecognized mode {mode}. mode must be one of 'eq', 'neq', 'lt', 'gt', 'leq', 'geq', or 'between'."
             )
         return type(self).from_view(self, bunch)
-
-    @classmethod
-    def from_view(cls, view, bunch=None):
-        """Create a view from another view.
-
-        Allows to create a view with the same underlying data but with a different
-        bunch.
-
-        Parameters
-        ----------
-        view : IDView
-            The view used to initialze the new object
-        bunch : iterable
-            IDs the new view will keep track of
-
-        Returns
-        -------
-        DiIDView
-            A view that is identical to `view` but keeps track of different IDs.
-
-        """
-        newview = cls(None)
-        newview._net = view._net
-        newview._in_id_dict = view._in_id_dict
-        newview._out_id_dict = view._out_id_dict
-        newview._id_attr = view._id_attr
-        newview._bi_in_id_dict = view._bi_in_id_dict
-        newview._bi_out_id_dict = view._bi_out_id_dict
-        newview._bi_id_attr = view._bi_id_attr
-        all_ids = set(view._in_id_dict)
-        if bunch is None:
-            newview._ids = all_ids
-        else:
-            bunch = set(bunch)
-            wrong = bunch - all_ids
-            if wrong:
-                raise IDNotFound(f"IDs {wrong} not in the hypergraph")
-            newview._ids = bunch
-        return newview
 
     def _from_iterable(self, it):
         """Construct an instance of the class from any iterable input.
