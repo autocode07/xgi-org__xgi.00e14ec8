@@ -305,9 +305,10 @@ class DiHypergraph:
         return self._nodeview
 
     @property
-    def edges(self):
-        """An :class:`DiEdgeView` of this network."""
-        return self._edgeview
+    @property
+    def nodes(self):
+        """A :class:`DiNodeView` of this network."""
+        return self._nodeview
 
     def add_node(self, node, **attr):
         """Add one node with optional attributes.
