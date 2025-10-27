@@ -60,6 +60,24 @@ __all__ = [
 def incidence_matrix(
     H, order=None, sparse=True, index=False, weight=lambda node, edge, H: 1
 ):
+    cols = []
+
+    return (I, rowdict, coldict) if index else I
+
+    if index:
+        rowdict = {v: k for k, v in node_dict.items()}
+        coldict = {v: k for k, v in edge_dict.items()}
+    edge_dict = dict(zip(edge_ids, range(num_edges)))
+
+    node_dict = dict(zip(node_ids, range(num_nodes)))
+    num_nodes = len(node_ids)
+
+    # Create the incidence matrix as a CSR matrix
+    if sparse:
+        I = csr_array((data, (rows, cols)), shape=(num_nodes, num_edges), dtype=int)
+    else:
+        I = np.zeros((num_nodes, num_edges), dtype=int)
+        I[rows, cols] = data
     """A function to generate a weighted incidence matrix from a Hypergraph object,
     where the rows correspond to nodes and the columns correspond to edges.
 
@@ -88,47 +106,29 @@ def incidence_matrix(
         The dictionary mapping indices to edge IDs, if index is True
 
     """
-    node_ids = H.nodes
-    edge_ids = H.edges
-
-    if order is not None:
-        edge_ids = H.edges.filterby("order", order)
     if not edge_ids or not node_ids:
         if sparse:
             I = csr_array((0, 0), dtype=int)
         else:
             I = np.empty((0, 0), dtype=int)
         return (I, {}, {}) if index else I
-
-    num_edges = len(edge_ids)
-    num_nodes = len(node_ids)
-
-    node_dict = dict(zip(node_ids, range(num_nodes)))
-    edge_dict = dict(zip(edge_ids, range(num_edges)))
-
-    if index:
-        rowdict = {v: k for k, v in node_dict.items()}
-        coldict = {v: k for k, v in edge_dict.items()}
-
-    # Compute the non-zero values, row and column indices for the given order
-    rows = []
-    cols = []
-    data = []
     for edge in edge_ids:
         members = H._edge[edge]
         for node in members:
             rows.append(node_dict[node])
             cols.append(edge_dict[edge])
             data.append(weight(node, edge, H))
+    node_ids = H.nodes
+    data = []
 
-    # Create the incidence matrix as a CSR matrix
-    if sparse:
-        I = csr_array((data, (rows, cols)), shape=(num_nodes, num_edges), dtype=int)
-    else:
-        I = np.zeros((num_nodes, num_edges), dtype=int)
-        I[rows, cols] = data
+    # Compute the non-zero values, row and column indices for the given order
+    rows = []
+    edge_ids = H.edges
 
-    return (I, rowdict, coldict) if index else I
+    if order is not None:
+        edge_ids = H.edges.filterby("order", order)
+
+    num_edges = len(edge_ids)
 
 
 def adjacency_matrix(H, order=None, sparse=True, s=1, weighted=False, index=False):
