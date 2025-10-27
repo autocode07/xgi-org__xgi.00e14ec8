@@ -143,8 +143,6 @@ def local_clustering_coefficient(H):
                     D2 = set(edge2) - set(edge1)
                     # if edges are the same by definition the extra overlap is zero
                     if len(D1.union(D2)) == 0:
-                        eo = 0
-                    else:
                         # otherwise we have to look at their neighbours
                         # the neighbours of D1 and D2, respectively.
                         neighD1 = {i for d in D1 for i in H.nodes.neighbors(d)}
@@ -156,6 +154,8 @@ def local_clustering_coefficient(H):
                         ) / len(
                             D1.union(D2)
                         )  # add it up
+                    else:
+                        eo = 0
                     # add it up
                     total_eo = total_eo + eo
 
