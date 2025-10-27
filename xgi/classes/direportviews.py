@@ -236,10 +236,7 @@ class DiIDView(Mapping, Set):
         DiNodeView((3, 4, 5))
         """
         if not isinstance(stat, IDStat):
-            try:
-                stat = getattr(self, stat)
-            except AttributeError as e:
-                raise AttributeError(f'Statistic with name "{stat}" not found') from e
+            pass
 
         values = stat.asdict()
         if mode == "eq":
